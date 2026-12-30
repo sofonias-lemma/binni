@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biniyam House 3D</title>
+<meta name="claude:search" content="Interactive 3D model of a five-storey house that you can orbit or walk through at eye level. Pick a floor, open doors and gates, and switch between day and night lighting with room-by-room light switches. Works with mouse, keyboard or a phone joystick; an architectural massing model and virtual house tour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -101,6 +102,47 @@ body.walking #helppop.on{display:block}
 body.walking .hint{max-width:min(560px,calc(100vw - 520px))}
 @media (max-width:760px){body.walking .hint{display:none}}
 @media (max-width:560px){body.walking #menubtn .mt{display:none}body.walking #menubtn{padding:8px 13px}#walkbar{gap:4px;max-width:calc(100vw - 90px)}#walkbar button{width:38px;height:38px}}
+/* ---- building progress view ---- */
+#topbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:2}
+#topbar #menubtn{position:static}
+#progbtn{font:500 13px var(--sans);padding:8px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:8px;opacity:.8}
+#progbtn:hover,#progbtn:focus-visible,#progbtn[aria-pressed="true"]{opacity:1}
+#progbtn svg{width:16px;height:16px}
+body.walking #progbtn,body.prog #menubtn{display:none}
+body.prog #view{background:linear-gradient(180deg,#d9e0e4 0%,#eef1f2 100%)}
+#prog{--done:#8d9196;--part:#4f7fa8;--left:#d98a1f;--todo:#aab6bd}
+#prog .tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#prog .tabs button{font:500 13px var(--sans);padding:9px 0;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;cursor:pointer}
+#prog .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+#prog .pad{padding:10px 12px}
+#prog [hidden]{display:none}
+#prog .big{font-size:20px;font-weight:600}
+#prog .bar{display:flex;gap:3px;margin:8px 0 12px}
+#prog .bar i{flex:1;height:8px;background:var(--todo)}
+#prog .key{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px}
+#prog .key span,#prog .st{display:flex;align-items:center;gap:6px}
+#prog .sw{width:12px;height:12px;flex:none;border:1.5px solid var(--todo);box-sizing:border-box}
+#prog .sw.done{background:var(--done);border-color:var(--done)}
+#prog .sw.part{border-color:var(--part);background:color-mix(in srgb,var(--part) 45%,transparent)}
+#prog .sw.left{border-color:var(--left);background:color-mix(in srgb,var(--left) 40%,transparent)}
+#prog .sw.todo{border-style:dashed}
+#prog .plan{position:relative;aspect-ratio:11/12.4;width:min(210px,70%);margin:10px auto 4px}
+#prog .plan button{position:absolute;font:600 12px var(--mono);padding:0;color:var(--ink);cursor:pointer;border:1.5px solid var(--done);background:color-mix(in srgb,var(--done) 45%,var(--panel))}
+#prog .plan button.left{border:1.5px dashed var(--left);background:color-mix(in srgb,var(--left) 22%,var(--panel))}
+#prog .plan button[aria-pressed="true"],#prog .stage[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+#prog .cap{text-align:center;color:var(--muted);font-size:11px}
+#prog .card{border:1px solid var(--accent);padding:9px 11px;margin:10px 0 0}
+#prog .card b{font-weight:600}
+#prog .card p{margin:3px 0 0;line-height:1.45}
+#prog .stage{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font:400 13px var(--sans);color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:9px 2px;cursor:pointer}
+#prog .stage em{font-style:normal;color:var(--muted);font-size:12px}
+#prog table{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 14px}
+#prog th{font-weight:500;color:var(--muted);text-align:left;font-size:11px}
+#prog th,#prog td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#prog h2{font-size:13px;font-weight:600;margin:0}
+#prog .small{color:var(--muted);font-size:11px;line-height:1.45;margin:0 0 8px}
+#prog .btns{margin-top:10px}
+@media (max-width:640px){#prog{top:auto;left:0;right:0;bottom:0;width:auto;height:46vh;max-height:none;box-sizing:border-box;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
 </style>
 <div id="view"></div>
 <div class="hint" id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click a door to open or close it</div>
@@ -118,7 +160,15 @@ body.walking .hint{max-width:min(560px,calc(100vw - 520px))}
 <button id="lightbtn" aria-pressed="false">Light</button>
 <button id="lookbtn">Click to look around with the mouse</button>
 <button id="runbtn" aria-label="Hold to walk faster">Run</button>
-<button id="menubtn" aria-expanded="false" aria-controls="panel"><span aria-hidden="true">☰</span><span class="mt"> Controls &amp; info</span></button>
+<div id="topbar"><button id="menubtn" aria-expanded="false" aria-controls="panel"><span aria-hidden="true">☰</span><span class="mt"> Controls &amp; info</span></button><button id="progbtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-6h6v6"/><path d="M11 15V9h6v12"/><path d="M14 9V3" stroke-dasharray="2 2"/></svg><span>Building progress</span></button></div>
+<div class="panel" id="prog" hidden>
+  <button class="x" id="progx" aria-label="Close building progress">×</button>
+  <h1>Building progress</h1>
+  <div class="sub" id="progdate"></div>
+  <div class="tabs" role="tablist"><button role="tab" id="ptab0" aria-controls="ppan0" aria-selected="true">Progress</button><button role="tab" id="ptab1" aria-controls="ppan1" aria-selected="false">Materials</button></div>
+  <div class="pad" id="ppan0" role="tabpanel" aria-labelledby="ptab0"></div>
+  <div class="pad" id="ppan1" role="tabpanel" aria-labelledby="ptab1" hidden></div>
+</div>
 <div class="panel" id="panel" hidden>
   <button class="x" id="panelx" aria-label="Close">×</button>
   <button class="ibtn" id="infobtn" aria-expanded="false" aria-controls="info" title="House info" aria-label="House info">i</button>
@@ -225,10 +275,10 @@ function dressMesh(o){
   if(name==='doorhandle'||name==='chrome'||name==='steel'||name==='rim'||name==='mirror'){o.material.metalness=1;o.material.roughness=.12}
 }
 
-const nodes={};
+const nodes={}; const prog={on:false};
 new GLTFLoader().parse(bin,'',g=>{
   g.scene.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true; if(o.material.transparent){o.material.depthWrite=false;o.castShadow=false} nodes[o.name]=o; let p=o.parent; while(p&&p!==g.scene){nodes[p.name]=nodes[p.name]||o;p=p.parent}} });
-  scene.add(g.scene); g.scene.updateMatrixWorld(true); const ms=[]; g.scene.traverse(o=>{if(o.isMesh)ms.push(o)}); ms.forEach(dressMesh); setupDoors(); setupGates(); setLevel(5);
+  scene.add(g.scene); g.scene.updateMatrixWorld(true); const ms=[]; g.scene.traverse(o=>{if(o.isMesh)ms.push(o)}); ms.forEach(dressMesh); setupDoors(); setupGates(); setLevel(5); if(location.hash==='#progress')enterProg();
 });
 const names=['GF','1F','2F','3F','4F','Roof'];
 const fl=document.getElementById('floors'); let level=5;
@@ -252,7 +302,7 @@ function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,
 addEventListener('resize',resize); resize();
 
 // ---------- doors: open by default, click to toggle ----------
-const DOORS=[{"n": "door_0_0", "h": [2.51, 0, -6.805], "a": 1.5708, "lvl": 0}, {"n": "door_0_1", "h": [6.971, 0, -6.318], "a": -1.5708, "lvl": 0}, {"n": "door_0_2", "h": [5.921, 0, -7.76], "a": -1.5708, "lvl": 0}, {"n": "door_0_3", "h": [4.92, 0, -6.923], "a": -1.5708, "lvl": 0}, {"n": "door_0_4", "h": [6.188, 0, -4.404], "a": -1.5708, "lvl": 0}, {"n": "door_0_5", "h": [5.151, 0, -4.765], "a": 1.5708, "lvl": 0}, {"n": "door_0_6", "h": [3.924, 0, -2.119], "a": -1.5708, "lvl": 0}, {"n": "door_0_7", "h": [6.971, 0, -7.366], "a": 1.5708, "lvl": 0}, {"n": "door_0_8", "h": [4.857, 0, -2.125], "a": 1.5708, "lvl": 0}, {"n": "door_1_0", "h": [2.515, 3, -6.805], "a": 1.5708, "lvl": 1}, {"n": "door_1_1", "h": [7.05, 3, -6.179], "a": -1.5708, "lvl": 1}, {"n": "door_1_2", "h": [4.925, 3, -6.923], "a": -1.5708, "lvl": 1}, {"n": "door_1_3", "h": [6.395, 3, -5.85], "a": -1.5708, "lvl": 1}, {"n": "door_1_4", "h": [6.161, 3, -4.189], "a": -1.5708, "lvl": 1}, {"n": "door_1_5", "h": [6.402, 3, -0.029], "a": -1.5708, "lvl": 1}, {"n": "door_1_6", "h": [6.269, 3, -7.76], "a": 1.5708, "lvl": 1}, {"n": "door_1_7", "h": [7.051, 3, -7.226], "a": 1.5708, "lvl": 1}, {"n": "door_2_0", "h": [2.515, 6, -6.805], "a": 1.5708, "lvl": 2}, {"n": "door_2_1", "h": [7.05, 6, -6.179], "a": -1.5708, "lvl": 2}, {"n": "door_2_2", "h": [4.925, 6, -6.923], "a": -1.5708, "lvl": 2}, {"n": "door_2_3", "h": [6.395, 6, -5.85], "a": -1.5708, "lvl": 2}, {"n": "door_2_4", "h": [6.161, 6, -4.189], "a": -1.5708, "lvl": 2}, {"n": "door_2_5", "h": [6.402, 6, -0.029], "a": -1.5708, "lvl": 2}, {"n": "door_2_6", "h": [6.269, 6, -7.76], "a": 1.5708, "lvl": 2}, {"n": "door_2_7", "h": [7.051, 6, -7.226], "a": 1.5708, "lvl": 2}, {"n": "door_3_0", "h": [2.515, 9, -6.805], "a": 1.5708, "lvl": 3}, {"n": "door_3_1", "h": [7.05, 9, -6.179], "a": -1.5708, "lvl": 3}, {"n": "door_3_2", "h": [4.925, 9, -6.923], "a": -1.5708, "lvl": 3}, {"n": "door_3_3", "h": [6.395, 9, -5.85], "a": -1.5708, "lvl": 3}, {"n": "door_3_4", "h": [6.161, 9, -4.189], "a": -1.5708, "lvl": 3}, {"n": "door_3_5", "h": [6.402, 9, -0.029], "a": -1.5708, "lvl": 3}, {"n": "door_3_6", "h": [6.269, 9, -7.76], "a": 1.5708, "lvl": 3}, {"n": "door_3_7", "h": [7.051, 9, -7.226], "a": 1.5708, "lvl": 3}, {"n": "door_4_0", "h": [2.515, 12, -6.805], "a": 1.5708, "lvl": 4}, {"n": "door_4_1", "h": [7.05, 12, -6.179], "a": -1.5708, "lvl": 4}, {"n": "door_4_2", "h": [4.925, 12, -6.923], "a": -1.5708, "lvl": 4}, {"n": "door_4_3", "h": [6.395, 12, -5.85], "a": -1.5708, "lvl": 4}, {"n": "door_4_4", "h": [6.161, 12, -4.189], "a": -1.5708, "lvl": 4}, {"n": "door_4_5", "h": [6.402, 12, -0.029], "a": -1.5708, "lvl": 4}, {"n": "door_4_6", "h": [6.269, 12, -7.76], "a": 1.5708, "lvl": 4}, {"n": "door_4_7", "h": [7.051, 12, -7.226], "a": 1.5708, "lvl": 4}], WALKPTS=[{"L": 0, "name": "Prayer room", "x": 1.34, "y": 8.16, "yaw": 1.309}, {"L": 0, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 0, "name": "Living & dining", "x": 2.6, "y": 5.9, "yaw": -2.003}, {"L": 0, "name": "Master bedroom", "x": 5.73, "y": 2.9, "yaw": 5.498}, {"L": 0, "name": "Bathroom", "x": 6.26, "y": 8.25, "yaw": 2.618}, {"L": 0, "name": "Master bath", "x": 6.65, "y": 5.01, "yaw": 0.524}, {"L": 1, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 1, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 1, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 1, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 1, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 1, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 1, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 1, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 1, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 2, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 2, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 2, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 2, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 2, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 2, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 2, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 2, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 2, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 3, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 3, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 3, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 3, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 3, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 3, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 3, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 3, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 3, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 4, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 4, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 4, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 4, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 4, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 4, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 4, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 4, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 4, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}];
+const DOORS=[{"n": "door_0_0", "h": [2.55, 0, -6.76], "a": 1.5708, "lvl": 0}, {"n": "door_0_1", "h": [7.12, 0, -6.279], "a": -1.5708, "lvl": 0}, {"n": "door_0_2", "h": [5.921, 0, -7.76], "a": -1.5708, "lvl": 0}, {"n": "door_0_3", "h": [4.985, 0, -6.885], "a": -1.5708, "lvl": 0}, {"n": "door_0_4", "h": [6.154, 0, -4.404], "a": -1.5708, "lvl": 0}, {"n": "door_0_5", "h": [5.101, 0, -4.584], "a": 1.5708, "lvl": 0}, {"n": "door_0_6", "h": [3.924, 0, -2.107], "a": -1.5708, "lvl": 0}, {"n": "door_0_7", "h": [7.12, 0, -7.365], "a": 1.5708, "lvl": 0}, {"n": "door_0_8", "h": [4.87, 0, -2.107], "a": 1.5708, "lvl": 0}, {"n": "door_1_0", "h": [2.55, 3, -6.76], "a": 1.5708, "lvl": 1}, {"n": "door_1_1", "h": [7.12, 3, -6.139], "a": -1.5708, "lvl": 1}, {"n": "door_1_2", "h": [4.95, 3, -6.885], "a": -1.5708, "lvl": 1}, {"n": "door_1_3", "h": [6.325, 3, -5.889], "a": -1.5708, "lvl": 1}, {"n": "door_1_4", "h": [6.2, 3, -4.24], "a": -1.5708, "lvl": 1}, {"n": "door_1_5", "h": [6.436, 3, -0.029], "a": -1.5708, "lvl": 1}, {"n": "door_1_6", "h": [6.269, 3, -7.76], "a": 1.5708, "lvl": 1}, {"n": "door_1_7", "h": [7.12, 3, -7.226], "a": 1.5708, "lvl": 1}, {"n": "door_2_0", "h": [2.55, 6, -6.76], "a": 1.5708, "lvl": 2}, {"n": "door_2_1", "h": [7.12, 6, -6.139], "a": -1.5708, "lvl": 2}, {"n": "door_2_2", "h": [4.95, 6, -6.885], "a": -1.5708, "lvl": 2}, {"n": "door_2_3", "h": [6.325, 6, -5.889], "a": -1.5708, "lvl": 2}, {"n": "door_2_4", "h": [6.2, 6, -4.24], "a": -1.5708, "lvl": 2}, {"n": "door_2_5", "h": [6.436, 6, -0.029], "a": -1.5708, "lvl": 2}, {"n": "door_2_6", "h": [6.269, 6, -7.76], "a": 1.5708, "lvl": 2}, {"n": "door_2_7", "h": [7.12, 6, -7.226], "a": 1.5708, "lvl": 2}, {"n": "door_3_0", "h": [2.55, 9, -6.76], "a": 1.5708, "lvl": 3}, {"n": "door_3_1", "h": [7.12, 9, -6.139], "a": -1.5708, "lvl": 3}, {"n": "door_3_2", "h": [4.95, 9, -6.885], "a": -1.5708, "lvl": 3}, {"n": "door_3_3", "h": [6.325, 9, -5.889], "a": -1.5708, "lvl": 3}, {"n": "door_3_4", "h": [6.2, 9, -4.24], "a": -1.5708, "lvl": 3}, {"n": "door_3_5", "h": [6.436, 9, -0.029], "a": -1.5708, "lvl": 3}, {"n": "door_3_6", "h": [6.269, 9, -7.76], "a": 1.5708, "lvl": 3}, {"n": "door_3_7", "h": [7.12, 9, -7.226], "a": 1.5708, "lvl": 3}, {"n": "door_4_0", "h": [2.55, 12, -6.76], "a": 1.5708, "lvl": 4}, {"n": "door_4_1", "h": [7.12, 12, -6.139], "a": -1.5708, "lvl": 4}, {"n": "door_4_2", "h": [4.95, 12, -6.885], "a": -1.5708, "lvl": 4}, {"n": "door_4_3", "h": [6.325, 12, -5.889], "a": -1.5708, "lvl": 4}, {"n": "door_4_4", "h": [6.2, 12, -4.24], "a": -1.5708, "lvl": 4}, {"n": "door_4_5", "h": [6.436, 12, -0.029], "a": -1.5708, "lvl": 4}, {"n": "door_4_6", "h": [6.269, 12, -7.76], "a": 1.5708, "lvl": 4}, {"n": "door_4_7", "h": [7.12, 12, -7.226], "a": 1.5708, "lvl": 4}], WALKPTS=[{"L": 0, "name": "Prayer room", "x": 1.34, "y": 8.16, "yaw": 1.309}, {"L": 0, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 0, "name": "Living & dining", "x": 2.6, "y": 5.9, "yaw": -2.003}, {"L": 0, "name": "Master bedroom", "x": 5.73, "y": 2.9, "yaw": 5.498}, {"L": 0, "name": "Bathroom", "x": 6.26, "y": 8.25, "yaw": 2.618}, {"L": 0, "name": "Master bath", "x": 6.65, "y": 5.01, "yaw": 0.524}, {"L": 1, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 1, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 1, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 1, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 1, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 1, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 1, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 1, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 1, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 2, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 2, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 2, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 2, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 2, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 2, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 2, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 2, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 2, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 3, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 3, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 3, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 3, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 3, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 3, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 3, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 3, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 3, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}, {"L": 4, "name": "Master bedroom", "x": 6.02, "y": 1.83, "yaw": 5.76}, {"L": 4, "name": "Child bedroom", "x": 1.35, "y": 7.73, "yaw": 1.309}, {"L": 4, "name": "Kitchen", "x": 3.91, "y": 7.77, "yaw": 1.309}, {"L": 4, "name": "Child bedroom", "x": 7.06, "y": 4.8, "yaw": 0.262}, {"L": 4, "name": "Living & dining", "x": 3.61, "y": 3.78, "yaw": -2.431}, {"L": 4, "name": "Bathroom", "x": 5.91, "y": -0.64, "yaw": 2.88}, {"L": 4, "name": "Bathroom", "x": 6.27, "y": 8.25, "yaw": 2.356}, {"L": 4, "name": "Balcony", "x": 2.25, "y": -0.64, "yaw": 0.262}, {"L": 4, "name": "Balcony", "x": 7.8, "y": -0.44, "yaw": 0.262}];
 const pivots=[];
 function setupDoors(){
   for(const d of DOORS){
@@ -275,6 +325,7 @@ document.getElementById('doorbtn').onclick=()=>{const anyOpen=pivots.some(p=>p.u
 function animDoors(dt){for(const p of pivots){const t=p.userData.target,c=p.rotation.y;if(Math.abs(t-c)>1e-3){const st=Math.sign(t-c)*Math.min(Math.abs(t-c),2.4*dt);p.rotation.y=c+st}}}
 const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2();
 function pickDoor(cx,cy){
+  if(prog.on)return pickPart(cx,cy);
   const r=renderer.domElement.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,cam); ray.far=walk?6:200;
   const vis=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&!(o.material.transparent))vis.push(o)});
@@ -523,7 +574,153 @@ function updLightBtn(){const o=walk&&roomHere(); hereKey=o?o.key:null; if(!o){li
 function toggleHere(){if(!walk)return; updLightBtn(); if(!hereKey)return; lightOn[hereKey]=!lightOn[hereKey]; applyLights(); updLightBtn()}
 lightBtn.addEventListener('pointerdown',e=>e.preventDefault()); lightBtn.onclick=toggleHere;
 addEventListener('keydown',e=>{if(walk&&e.code==='KeyL'&&e.target.tagName!=='SELECT'&&!e.repeat)toggleHere()});
-(function loop(){const dt=Math.min(clk.getDelta(),0.1);if(walk){const n=performance.now();if(n-hereT>300){hereT=n;updLightBtn()}}if(activeLevel()!==actL)applyLights();{const now=performance.now();if(now-casterT>500){casterT=now;pickCasters(false)}if(now<shadowUntil)renderer.shadowMap.needsUpdate=true;}if(walk&&!walk.wasW){walk.wasW=1;applyLights()}if(!walk&&wasWalk)applyLights();wasWalk=!!walk;indoorAmbient(dt);animDoors(dt);animGates(dt);if(walk)stepWalk(dt);else controls.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+// ---------- building progress view ----------
+// TO UPDATE PROGRESS edit only this block. Status words:
+//   done = finished (solid) · part = partly built (half see-through) · left = next to pour (orange) · todo = not started (faint)
+// This page is public: no prices, suppliers, contractor details or site photos here.
+const PROGRESS={
+  asOf:'30 December 2026',
+  footings:{A1:'done',B1:'done',"C'1":'done',D1:'done',A2:'left',B2:'left',D2:'left',A3:'done',B3:'done',"D'3":'done'},
+  parts:{
+    straps:{name:'Strap beams',s:'part',short:'To confirm',text:'Five beams tie the footings together in pairs. The two on the middle row (A2–B2 and B2–D2) are still to pour. How far the other three have got is not confirmed.'},
+    columns:{name:'Column bases',s:'part',short:'Steel standing',text:'Ten columns rise from the footings to ground level. Steel is standing in several places. How many are poured is not confirmed.'},
+    walls:{name:'Stone walls',s:'part',short:'Partly up',text:'Stone walls, 50 cm wide, run under the edge of the ground floor. They are up in some places. Which stretches are finished is not confirmed, so the whole line is shown as partly built.'},
+    beams:{name:'Grade beams',s:'todo',short:'Not started',text:'Concrete beams, 25 × 40 cm, at ground level. They carry the ground floor walls.'},
+    slab:{name:'Ground floor slab',s:'todo',short:'Not started',text:'Concrete floor over 25 cm of hardcore and 40 cm of compacted selected fill.'}
+  },
+  house:['todo','todo','todo','todo','todo','todo'], // ground floor, 1st, 2nd, 3rd, 4th, roof
+  materials:[ // for the whole foundation, up to ground floor level
+    ['Steel','3.5–3.7 t','4.9 t','12 mm bars, see below'],
+    ['Cement','185–220 quintals','130 quintals','55–90 quintals'],
+    ['Gravel','38–43 m³','2 trucks','1–3 trucks'],
+    ['Sand','31–38 m³','2 trucks','0–2 trucks'],
+    ['Stone','61–68 m³','2 trucks','2–5 trucks']],
+  bars:[['8 mm','151','285'],['12 mm','33','to confirm'],['14 mm','75','117'],['16 mm','62','100']],
+  next:[['Concrete','12 m³'],['Cement','41–49 quintals'],['Gravel','10–11 m³'],['Sand','6–7 m³']]
+};
+// Foundation geometry from structural sheet ST 01/03, in metres: x from the left side, y from the front (street) to the back.
+const FOOT_ST={ // x0,y0,x1,y1,thickness, column x0,y0,x1,y1, bottom steel, top steel
+  A1:[-.025,8.565,1.775,10.565,.55,-.025,9.365,.275,9.765,'14 mm every 20 cm','12 mm every 20 cm'],
+  B1:[4.075,8.565,6.075,10.565,.55,4.925,9.365,5.225,9.765,'14 mm every 18 cm'],
+  "C'1":[6.396,8.715,8.096,10.415,.5,7.121,9.365,7.371,9.765,'12 mm every 14 cm'],
+  D1:[8.521,8.715,10.121,10.415,.5,9.871,9.365,10.121,9.765,'12 mm every 15 cm','12 mm every 17 cm'],
+  A2:[-.025,3.765,1.775,5.765,.55,-.025,4.565,.275,4.965,'14 mm every 20 cm','12 mm every 20 cm'],
+  B2:[3.775,3.465,6.375,6.065,.7,4.925,4.565,5.225,4.965,'14 mm every 15 cm','12 mm every 20 cm'],
+  D2:[8.346,3.765,10.146,5.765,.55,9.846,4.565,10.146,4.965,'14 mm every 20 cm','12 mm every 20 cm'],
+  A3:[-.025,-.875,1.775,1.125,.55,-.025,-.075,.275,.325,'14 mm every 20 cm','12 mm every 20 cm'],
+  B3:[4.075,-.875,6.075,1.125,.55,4.875,-.025,5.275,.275,'14 mm every 18 cm'],
+  "D'3":[7.675,-.725,9.375,.975,.5,8.325,0,8.725,.25,'12 mm every 14 cm']};
+const STRAPS=[[.275,9.415,4.925,9.715,.65,'A1','B1'],[.275,-.025,4.875,.275,.65,'A3','B3'],[.275,4.615,4.925,4.915,.8,'A2','B2'],[5.225,4.615,9.846,4.915,.8,'B2','D2'],[7.371,9.415,9.871,9.715,.5,"C'1",'D1']];
+const BEAMS=[[0,0,.25,10.965],[4.95,.25,5.2,10.965],[9.871,4.64,10.121,10.965],[8.4,.25,8.65,4.64],[.25,0,8.65,.25],[.25,4.64,10.121,4.89],[5.2,7.3,9.871,7.55],[.25,9.44,9.871,9.69],[.25,10.715,4.95,10.965],[7.121,10.715,9.871,10.965],[7.121,9.69,7.371,10.715]];
+const EDGE=[[0,0,.25,10.965],[.25,0,8.65,.25],[8.4,.25,8.65,4.64],[8.65,4.64,10.121,4.89],[9.871,4.89,10.121,10.965],[7.121,10.715,9.871,10.965],[7.121,9.69,7.371,10.715],[5.2,9.44,7.121,9.69],[4.95,9.69,5.2,10.965],[.25,10.715,4.95,10.965]];
+const STX=-0.1; // the structural grid starts 10 cm left of the model's origin
+const STW={done:'Poured',part:'Partly built',left:'Still to pour',todo:'Not started'};
+let progGrp=null, progPick=[], progSaved=null, progSel=null, progFly=null, progGhost=[];
+function progMat(s,kind){const c=s==='left'?0xe08a16:s==='part'?(kind==='stone'?0x8a7a62:0x4f7fa8):s==='todo'?0x8fa3b0:(kind==='stone'?0x9c8d76:0xa9a7a2);
+  if(s==='done')return new THREE.MeshStandardMaterial({color:c,roughness:.9});
+  return new THREE.MeshStandardMaterial({color:c,roughness:.9,transparent:true,opacity:s==='left'?.38:s==='part'?.45:.12,depthWrite:false})}
+const LINEC={done:0x55585b,part:0x3a6288,left:0xb86a00,todo:0x7d929f};
+function progEdges(geo,s,op){return new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:LINEC[s],transparent:true,opacity:op}))}
+function progBox(b,z0,z1,s,id,kind){const w=b[2]-b[0],d=b[3]-b[1],g=new THREE.BoxGeometry(w,z1-z0,d),m=new THREE.Mesh(g,progMat(s,kind));
+  m.position.set((b[0]+b[2])/2+STX,(z0+z1)/2,-(b[1]+b[3])/2); m.castShadow=s==='done'; m.receiveShadow=true; m.userData.pid=id; m.renderOrder=s==='done'?0:2;
+  const e=progEdges(g,s,s==='todo'?.35:.9); e.renderOrder=3; m.add(e); progGrp.add(m); progPick.push(m); return m}
+function progLabel(t,s,x,y,z,h){const c=document.createElement('canvas'),k=c.getContext('2d'),f='600 44px "IBM Plex Sans",system-ui,sans-serif'; k.font=f; const w=Math.ceil(k.measureText(t).width)+36; c.width=w;c.height=64;
+  k.fillStyle=s==='left'?'#b86a00':s==='done'?'#3d4246':'#ffffff'; k.fillRect(0,0,w,64); k.font=f; k.textBaseline='middle'; k.textAlign='center'; k.fillStyle=s==='none'?'#3d4246':'#fff'; k.fillText(t,w/2,35);
+  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true,toneMapped:false})); sp.scale.set(h*w/64,h,1); sp.position.set(x+STX,z,-y); sp.renderOrder=9; progGrp.add(sp); return sp}
+function buildProg(){
+  progGrp=new THREE.Group(); progGrp.name='progress'; const P=PROGRESS.parts;
+  // open pit: only the far sides show, because each side faces inward
+  const px0=-.8,px1=10.6,pz0=-11.7,pz1=1.6,bot=-3.06, soil=new THREE.MeshStandardMaterial({color:0xa98d6c,roughness:1}); const pw=px1-px0,pd=pz1-pz0,cx=(px0+px1)/2,cz=(pz0+pz1)/2;
+  const face=(w,h,x,y,z,rx,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),soil);m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.receiveShadow=true;progGrp.add(m)};
+  face(pw,pd,cx,bot,cz,-Math.PI/2,0); face(pw,-bot,cx,bot/2,pz0,0,0); face(pw,-bot,cx,bot/2,pz1,0,Math.PI); face(pd,-bot,px0,bot/2,cz,0,Math.PI/2); face(pd,-bot,px1,bot/2,cz,0,-Math.PI/2);
+  const rim=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[px0,pz0],[px1,pz0],[px1,pz1],[px0,pz1]].map(p=>new THREE.Vector3(p[0],0,p[1]))),new THREE.LineBasicMaterial({color:0x6b543a})); progGrp.add(rim);
+  for(const [id,f] of Object.entries(FOOT_ST)){const s=PROGRESS.footings[id];
+    progBox(f,-3,-3+f[4],s,'f:'+id); progBox(f.slice(5,9),-3+f[4],-.4,s==='left'?'todo':P.columns.s,'columns'); 
+    progLabel(id,s,(f[0]+f[2])/2,(f[1]+f[3])/2-.55,-3+f[4]+.35,.52)}
+  for(const b of STRAPS)progBox(b,-2.9,-2.9+b[4],PROGRESS.footings[b[5]]==='left'||PROGRESS.footings[b[6]]==='left'?'left':P.straps.s,'straps');
+  for(const b of EDGE){const v=b[3]-b[1]>b[2]-b[0]; progBox(v?[b[0]-.125,b[1],b[2]+.125,b[3]]:[b[0],b[1]-.125,b[2],b[3]+.125],-1.8,-.4,P.walls.s,'walls','stone')}
+  for(const b of BEAMS)progBox(b,-.4,0,P.beams.s,'beams');
+  progLabel('Street side','none',5,-2.6,-2.9,.5);
+  scene.add(progGrp)}
+const GHOST=new THREE.MeshBasicMaterial({color:0x8fa6b5,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide});
+// which storey a mesh of the finished house belongs to: 0-4, 5 = roof, 'slab' = ground slab, -1 = hidden in this view
+function progLevel(o){const n=o.name+' '+(o.parent?.name||''); let m;
+  if(/ground_slab/.test(n))return 'slab'; if(/furn_|door_/.test(n))return /__stair/.test(n)?+n.match(/furn_(\d)/)[1]:-1;
+  if(m=n.match(/(?:walls|sill|lintel|cols|rail)_(\d)/))return +m[1]; if(/glass_/.test(n))return -1;
+  if(m=n.match(/slab_(\d+)/))return +m[1]/3-1; if(/parapet/.test(n))return 5; return -1}
+const progBtn=document.getElementById('progbtn'), progEl=document.getElementById('prog');
+// keep the model in the part of the screen the panel leaves free: beside it on a computer, above it on a phone
+function progOffset(){const narrow=prog.on&&innerWidth<=640; el.style.bottom=narrow?progEl.getBoundingClientRect().height+'px':''; resize();
+  if(!prog.on||narrow){cam.clearViewOffset();return} const w=el.clientWidth,h=el.clientHeight; cam.setViewOffset(w,h,-progEl.getBoundingClientRect().right/2,0,w,h)}
+function progFrame(which,jump){const h=el.clientHeight,w=el.clientWidth,narrow=innerWidth<=640, full=which==='house';
+  // distance that fits the subject in the part of the screen the panel leaves free
+  const fw=narrow?w:w-progEl.getBoundingClientRect().right, fh=narrow?h-50:h-40;
+  const tH=full?23:12.5, tW=full?17:17, k=2*Math.tan(cam.fov*Math.PI/360)/h, d=Math.max(tH/(k*Math.max(fh,120)),tW/(k*Math.max(fw,160)));
+  const dir=(full?new THREE.Vector3(-.62,.42,1):new THREE.Vector3(-.42,.95,1)).normalize(), t=full?new THREE.Vector3(4.9,6,-4.8):new THREE.Vector3(4.9,-1.7,-4.9);
+  const p=t.clone().addScaledVector(dir,d+(full?6:5)); 
+  if(jump){cam.position.copy(p);controls.target.copy(t);progFly=null}else progFly={p,t,p0:cam.position.clone(),t0:controls.target.clone(),k:0};
+  // the foundation view leaves out the storeys that are not started, so nothing covers the footings
+  for(const [o] of progSaved.m){const L=progLevel(o); if(L!==-1)o.visible=full||(L==='slab'?false:PROGRESS.house[L]!=='todo')}
+  progEl.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===which))}
+function progTick(dt){if(!progFly)return; const f=progFly; f.k=Math.min(1,f.k+dt/.8); const e=f.k*f.k*(3-2*f.k); cam.position.lerpVectors(f.p0,f.p,e); controls.target.lerpVectors(f.t0,f.t,e); if(f.k===1)progFly=null}
+controls.addEventListener('start',()=>{progFly=null});
+function enterProg(){
+  if(prog.on||!pivots.length)return; if(walk)exitWalk(); showPanel(false);
+  progSaved={p:cam.position.clone(),t:controls.target.clone(),day:daylight,far:sun.shadow.camera.far,hint:document.getElementById('hint').textContent,m:[]};
+  if(!daylight)setDay(true); prog.on=true;
+  scene.traverse(o=>{if(o.isMesh)progSaved.m.push([o,o.visible,o.material,o.castShadow])});
+  for(const [o] of progSaved.m){const L=progLevel(o), s=L===-1?null:L==='slab'?PROGRESS.parts.slab.s:PROGRESS.house[L];
+    if(s===null||s===undefined){o.visible=false;continue} o.visible=true;
+    if(s!=='done'){o.material=s==='part'?progMat('part'):GHOST;o.castShadow=false; if(!o.userData.pe&&!/stair|frame|rail|sillstone/.test(o.name))o.userData.pe=progEdges(o.geometry,'todo',.3); if(o.userData.pe){o.add(o.userData.pe);progGhost.push(o)}}}
+  if(!progGrp)buildProg(); progGrp.visible=true;
+  document.body.classList.add('prog'); progEl.hidden=false; progBtn.setAttribute('aria-pressed',true); progBtn.querySelector('span').textContent='Back to the finished house';
+  document.getElementById('hint').textContent='Drag to rotate · scroll to zoom · click a part to see what it is';
+  progOffset(); progFrame('house',true); progSelect(null); shadowUntil=performance.now()+600}
+function exitProg(){if(!prog.on)return; prog.on=false; progFly=null; progSelect(null); progGrp.visible=false;
+  progGhost.forEach(o=>o.remove(o.userData.pe)); progGhost=[];
+  for(const [o,v,m,c] of progSaved.m){o.visible=v;o.material=m;o.castShadow=c}
+  document.body.classList.remove('prog'); progEl.hidden=true; progBtn.setAttribute('aria-pressed',false); progBtn.querySelector('span').textContent='Building progress'; document.getElementById('hint').textContent=progSaved.hint;
+  progOffset(); cam.position.copy(progSaved.p); controls.target.copy(progSaved.t); if(!progSaved.day)setDay(false); setLevel(level); shadowUntil=performance.now()+600}
+function progSelect(id){progSel=id;
+  progPick.forEach(m=>{const on=m.userData.pid===id; m.material.emissive.setHex(on?0x864a6e:0); m.material.emissiveIntensity=on?.55:1});
+  progEl.querySelectorAll('[data-pid]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pid===id));
+  const c=document.getElementById('progcard'); c.hidden=!id; c.textContent=''; if(!id)return;
+  const add=(t,h)=>{const e=document.createElement(h||'p');e.textContent=t;c.appendChild(e)};
+  if(id.startsWith('f:')){const k=id.slice(2),f=FOOT_ST[k],w=f[2]-f[0],d=f[3]-f[1],n=v=>v.toFixed(1);
+    add('Footing '+k+' · '+STW[PROGRESS.footings[k]].toLowerCase(),'b'); add(n(w)+' × '+n(d)+' m, '+Math.round(f[4]*100)+' cm thick, about '+n(w*d*f[4])+' m³ of concrete. Its base is 3 m below ground.');
+    add('Steel on the drawings: bottom bars '+f[9]+(f[10]?', top bars '+f[10]:'')+'.')}
+  else if(id==='house'){add('Ground floor to roof · '+progHouse().toLowerCase(),'b');add('The faint outline is the finished house: a ground floor and four upper floors, 16.2 m to the top of the parapet.')}
+  else{const p=PROGRESS.parts[id];add(p.name+' · '+p.short.toLowerCase(),'b');add(p.text)}
+  c.scrollIntoView({block:'nearest'})}
+function progHouse(){const h=PROGRESS.house,d=h.filter(s=>s==='done').length;return d===h.length?'Done':d||h.includes('part')?d+' of '+h.length+' levels done':'Not started'}
+function pickPart(cx,cy){const r=renderer.domElement.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1); cam.updateMatrixWorld(); ray.setFromCamera(ndc,cam); ray.far=200;
+  // footings win over the see-through parts in front of them
+  const hs=ray.intersectObjects(progPick,false), h=hs.find(x=>x.object.userData.pid.startsWith('f:'))||hs[0]; if(h){progTab(0);progSelect(h.object.userData.pid);return true} progSelect(null); return false}
+function progTab(i){for(const k of [0,1]){document.getElementById('ptab'+k).setAttribute('aria-selected',k===i);document.getElementById('ppan'+k).hidden=k!==i}}
+{ // panel contents
+  const F=PROGRESS.footings, ids=Object.keys(F), nd=ids.filter(k=>F[k]==='done').length, esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sw=s=>'<i class="sw '+s+'"></i>', table=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const left=ids.filter(k=>F[k]==='left'), list=left.length>1?left.slice(0,-1).join(', ')+' and '+left[left.length-1]:left[0];
+  document.getElementById('progdate').textContent='Foundation stage · updated '+PROGRESS.asOf;
+  const stage=(id,name,s,short)=>'<button class="stage" data-pid="'+id+'" aria-pressed="false">'+sw(s)+'<span>'+esc(name)+'</span><em>'+esc(short)+'</em></button>';
+  document.getElementById('ppan0').innerHTML='<div class="big">'+nd+' of '+ids.length+' footings poured</div><div class="bar" aria-hidden="true">'+ids.map((k,i)=>'<i style="background:var(--'+(i<nd?'done':'left')+')"></i>').join('')+'</div>'
+    +'<div class="key"><span>'+sw('done')+'Done</span><span>'+sw('part')+'Partly built</span><span>'+sw('left')+'Still to pour</span><span>'+sw('todo')+'Not started</span></div>'
+    +'<div class="btns"><button data-view="house" aria-pressed="true">Whole house</button><button data-view="base" aria-pressed="false">Foundation</button></div>'
+    +'<div id="progcard" class="card" hidden aria-live="polite"></div>'
+    +'<div class="plan">'+ids.map(k=>{const f=FOOT_ST[k];return '<button data-pid="f:'+esc(k)+'" class="'+F[k]+'" aria-pressed="false" aria-label="Footing '+esc(k)+', '+STW[F[k]].toLowerCase()+'" style="left:'+((f[0]+.4)/11*100)+'%;top:'+((10.9-f[3])/12.4*100)+'%;width:'+((f[2]-f[0])/11*100)+'%;height:'+((f[3]-f[1])/12.4*100)+'%">'+esc(k)+'</button>'}).join('')+'</div><div class="cap">Street side</div>'
+    +'<div style="margin-top:10px">'+Object.entries(PROGRESS.parts).map(([id,p])=>stage(id,p.name,p.s,p.short)).join('')+stage('house','Ground floor to roof',PROGRESS.house.every(s=>s==='done')?'done':PROGRESS.house.some(s=>s!=='todo')?'part':'todo',progHouse())+'</div>';
+  document.getElementById('ppan1').innerHTML='<h2>Whole foundation</h2><p class="small">Everything up to ground floor level.</p>'+table(['Material','Needed','Bought','Still to buy'],PROGRESS.materials)
+    +(left.length?'<h2>For '+esc(list)+'</h2><p class="small">The footings still to pour, with their strap beams and column bases.</p>'+table(['Material','Needed'],PROGRESS.next):'')
+    +'<h2>Steel bars, 12 m long</h2><p class="small">Whole foundation. Needed is before waste.</p>'+table(['Bar','Needed','Bought'],PROGRESS.bars)
+    +'<p class="small">Needed amounts are estimates from the structural drawings. Truck sizes are not recorded, so a truck is taken as 10–16 m³. One quintal is 100 kg.</p>';
+  progEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return; if(b.dataset.pid)progSelect(progSel===b.dataset.pid?null:b.dataset.pid); else if(b.dataset.view)progFrame(b.dataset.view)});
+  [0,1].forEach(i=>document.getElementById('ptab'+i).onclick=()=>progTab(i));
+  progBtn.onclick=()=>prog.on?exitProg():enterProg(); document.getElementById('progx').onclick=exitProg;
+}
+addEventListener('resize',()=>{if(prog.on)progOffset()});
+addEventListener('keydown',e=>{if(prog.on&&e.key==='Escape')exitProg()});
+window.__prog={enter:enterProg,exit:exitProg,frame:progFrame,select:progSelect,state:prog};
+(function loop(){const dt=Math.min(clk.getDelta(),0.1);if(walk){const n=performance.now();if(n-hereT>300){hereT=n;updLightBtn()}}if(activeLevel()!==actL)applyLights();{const now=performance.now();if(now-casterT>500){casterT=now;pickCasters(false)}if(now<shadowUntil)renderer.shadowMap.needsUpdate=true;}if(walk&&!walk.wasW){walk.wasW=1;applyLights()}if(!walk&&wasWalk)applyLights();wasWalk=!!walk;indoorAmbient(dt);animDoors(dt);animGates(dt);if(walk)stepWalk(dt);else{progTick(dt);controls.update()}renderer.render(scene,cam);requestAnimationFrame(loop)})();
 window.__walk=()=>walk;window.__slides=slides;window.__enterWalk=enterWalk;window.__goTo=goTo;window.__pivots=pivots;window.__cam=cam;window.__setLevel=setLevel;window.__closeAll=()=>document.getElementById('doorbtn').click();
 </script>
 
