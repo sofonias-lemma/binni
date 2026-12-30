@@ -22,3 +22,11 @@ git add site && git commit -m "Update 3D viewer" && git push
 ```
 
 The script splits the embedded model out into `site/binyam_house.glb`.
+
+## Updating the building progress
+
+The "Building progress" button shows what is built as solid and the rest see-through
+(direct link: add `#progress` to the site address). Its status, dates and material
+amounts are in the `const PROGRESS={...}` block of `house3d.html`. Edit that block,
+rebuild as above and commit. The site is public, so keep prices, supplier and
+contractor details and site photos out of it.
